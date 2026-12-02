@@ -1,0 +1,11 @@
+.DS_Store
+node_modules
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Agent docs dropped by the prisma package's postinstall (regenerated on install)
+backend/.claude/
+backend/.agents/
+backend/.windsurf/
+backend/skills-lock.json

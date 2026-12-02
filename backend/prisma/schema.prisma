@@ -1,0 +1,112 @@
+// Prisma schema for PnD Services website backend
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Postgres (Neon in production). DATABASE_URL is the pooled connection used by
+// the running app; DATABASE_URL_UNPOOLED is a direct connection Prisma Migrate
+// needs. Neon's Vercel integration sets both automatically. Locally, both can
+// be the same connection string.
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+enum ServiceCategory {
+  PLAN
+  DEVELOPMENT
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SiteSettings {
+  id            Int      @id @default(1)
+  siteName      String   @default("PnD Services")
+  tagline       String?
+  logoUrl       String?
+  contactEmail  String   @default("assist@pndservices.com.au")
+  contactPhone  String?
+  address       String?
+  facebookUrl   String?
+  instagramUrl  String?
+  linkedinUrl   String?
+  updatedAt     DateTime @updatedAt
+}
+
+// Individual bullet items shown under a Service (e.g. "Pre-application", "Due Diligence")
+model ServiceItem {
+  id          String          @id @default(cuid())
+  category    ServiceCategory
+  title       String
+  description String?
+  order       Int             @default(0)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  summary     String?
+  body        String?
+  coverImage  String?
+  location    String?
+  published   Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Articles / resources (guides, downloads, news)
+model Article {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String?
+  body        String?
+  coverImage  String?
+  published   Boolean  @default(true)
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  imageUrl  String
+  caption   String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+// Homepage hero slider (3-5 images per the site brief)
+model HeroSlide {
+  id        String   @id @default(cuid())
+  imageUrl  String
+  headline  String?
+  subtext   String?
+  linkUrl   String?
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
