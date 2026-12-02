@@ -27,12 +27,12 @@ consultancy. Two independent apps:
 
 Needs a Postgres database. Locally this uses Homebrew Postgres
 (`brew install postgresql@14 && brew services start postgresql@14`), with a
-database made by `createdb pnd_dev`. You can paste a Neon connection string
-instead.
+database made by `createdb pnd_dev`. You can paste a hosted Postgres
+connection string instead.
 
 ```bash
 cd backend
-cp .env.example .env     # then set DATABASE_URL / DATABASE_URL_UNPOOLED
+cp .env.example .env     # then set DATABASE_URL
 npm install
 npm run prisma:migrate   # applies the schema to the database
 npm run db:seed          # creates the admin user + sample content
@@ -75,8 +75,9 @@ repo. The browser only ever talks to the frontend: `next.config.ts` proxies
   Framework preset: Express.
 - Settings → Build and Deployment → **Build Command: `npm run vercel-build`**
   (generates the Prisma client and runs `prisma migrate deploy`).
-- Storage tab → Create **Neon** (Postgres) and connect it. This sets
-  `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+- Storage tab → Create **Prisma Postgres** and connect it (no custom prefix).
+  This sets `DATABASE_URL`, which must be the direct
+  `postgres://...@db.prisma.io:5432/...` URL.
 - Storage tab → Create **Blob** and connect it. This sets
   `BLOB_READ_WRITE_TOKEN`.
 - Settings → Environment Variables:
@@ -92,19 +93,19 @@ repo. The browser only ever talks to the frontend: `next.config.ts` proxies
   from it.
 
 **4. Create the admin user and sample content (once)**, from your machine,
-using Neon's connection string (Vercel → Storage → your Neon database →
-`.env.local` tab):
+using the database's `DATABASE_URL` (Vercel → Storage → your Prisma Postgres
+database → `.env.local` tab):
 
 ```bash
 cd backend
-DATABASE_URL="<neon url>" DATABASE_URL_UNPOOLED="<neon unpooled url>" \
+DATABASE_URL="<prisma postgres url>" \
   ADMIN_EMAIL="you@example.com" ADMIN_PASSWORD="<strong password>" \
   npm run db:seed
 ```
 
 **Changing the schema later:** run `npm run prisma:migrate` locally, commit the
 new folder in `prisma/migrations/`, and push. The backend's `vercel-build`
-applies it to Neon on deploy.
+applies it to the production database on deploy.
 
 **Limits to know:**
 - Image uploads are capped at 4 MB (Vercel's request size limit is 4.5 MB).

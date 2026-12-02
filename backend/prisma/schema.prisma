@@ -4,14 +4,11 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// Postgres (Neon in production). DATABASE_URL is the pooled connection used by
-// the running app; DATABASE_URL_UNPOOLED is a direct connection Prisma Migrate
-// needs. Neon's Vercel integration sets both automatically. Locally, both can
-// be the same connection string.
+// Postgres: Prisma Postgres in production (its Vercel integration sets
+// DATABASE_URL), a local Postgres in development.
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DATABASE_URL_UNPOOLED")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 enum ServiceCategory {
